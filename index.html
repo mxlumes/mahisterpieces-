@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Mahisterpieces | Preserved Floral Art & Resin Jewelry.">
+    <meta name="theme-color" content="#000000">
+    <title>Mahisterpieces | Timeless Resin Art</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Manrope:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* -----------------------------------------------------------
+           1. CORE PHYSICS & VARIABLES
+           ----------------------------------------------------------- */
+        :root {
+            --bg-oled: #000000;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #e2e8f0; 
+            --border: rgba(255, 255, 255, 0.15);
+            --glass: rgba(15, 15, 15, 0.85);
+            --blur: blur(20px);
+            --ease-fluid: cubic-bezier(0.25, 0.46, 0.45, 0.94); 
+        }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--bg-oled);
+            color: var(--text-main);
+            font-family: 'Manrope', sans-serif;
+            line-height: 1.7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            /* Mobile GPU Hacking for Smoothness */
+            backface-visibility: hidden;
+            transform: translateZ(0);
+        }
+
+        h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; line-height: 1.1; font-weight: 600; }
+        a { text-decoration: none; color: inherit; transition: color 0.3s; }
+        button { cursor: pointer; border: none; outline: none; background: none; font-family: inherit; }
+        img { display: block; max-width: 100%; height: auto; opacity: 0; transition: opacity 0.6s ease-out; }
+        img.loaded { opacity: 1; }
+
+        /* -----------------------------------------------------------
+           2. BACKGROUND ENGINE (100% SCALE)
+           ----------------------------------------------------------- */
+        .bg-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -5;
+            background-color: #000;
+            background-image: url('background.png'); 
+            /* 100% Scale Logic */
+            background-size: cover; 
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.6; 
+            will-change: transform;
+        }
+
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -4;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.3), #000);
+            pointer-events: none;
+        }
+
+        /* -----------------------------------------------------------
+           3. UI COMPONENTS
+           ----------------------------------------------------------- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 25px; }
+        .section { padding: 100px 0; position: relative; z-index: 2; }
+        
+        .reveal { 
+            opacity: 0; transform: translateY(40px); 
+            transition: all 1s var(--ease-fluid); 
+            will-change: opacity, transform;
+        }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .btn { 
+            padding: 14px 36px; border: 1px solid var(--accent); color: var(--accent); 
+            font-family: 'Manrope', sans-serif; font-size: 11px; text-transform: uppercase; 
+            letter-spacing: 2px; transition: 0.3s; background: rgba(0,0,0,0.4); 
+            backdrop-filter: blur(5px);
+        }
+        .btn:active { transform: scale(0.96); background: var(--accent); color: #000; }
+
+        .toast { position: fixed; top: 90px; right: 20px; background: #fff; color: #000; padding: 12px 30px; font-size: 12px; font-weight: 700; border-radius: 4px; z-index: 5000; transform: translateX(150%); transition: transform 0.4s var(--ease-fluid); }
+        .toast.show { transform: translateX(0); }
+
+        /* -----------------------------------------------------------
+           4. NAV & HERO
+           ----------------------------------------------------------- */
+        .navbar { position: fixed; top: 0; width: 100%; height: 80px; z-index: 1000; display: flex; align-items: center; transition: 0.3s; }
+        .navbar.scrolled { background: rgba(5, 5, 5, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); height: 70px; }
+        .nav-inner { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 24px; letter-spacing: 2px; color: #fff; text-transform: uppercase; }
+
+        .hero { min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; z-index: 10; padding-top: 80px; }
+        .hero h1 { font-size: clamp(42px, 9vw, 90px); margin-bottom: 20px; color: #fff; text-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        .hero p { color: #ddd; font-size: 16px; max-width: 500px; margin-bottom: 40px; letter-spacing: 1px; font-weight: 300; }
+
+        /* -----------------------------------------------------------
+           5. SHOP GRID
+           ----------------------------------------------------------- */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .product-card { 
+            padding: 30px; display: flex; flex-direction: column; height: 100%; 
+            background: rgba(20,20,20,0.6); border: 1px solid var(--border); 
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            transition: 0.3s;
+        }
+        
+        .p-img-wrap { width: 100%; aspect-ratio: 1; overflow: hidden; margin-bottom: 20px; background: rgba(255,255,255,0.02); display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+        .p-img { width: 100%; height: 100%; object-fit: contain; transform: scale(0.9); transition: transform 0.5s; } 
+        
+        .p-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .p-title { font-family: 'Cormorant Garamond'; font-size: 22px; color: #fff; font-weight: 600; }
+        .p-price { font-family: 'Manrope'; font-size: 13px; color: #fff; background: rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px; }
+
+        /* -----------------------------------------------------------
+           6. GALLERY (MASONRY WITH TITLES)
+           ----------------------------------------------------------- */
+        .gallery-masonry { column-count: 3; column-gap: 20px; }
+        .g-item { 
+            break-inside: avoid; margin-bottom: 20px; overflow: hidden; 
+            border-radius: 2px; background: rgba(20,20,20,0.6); 
+            border: 1px solid var(--border); position: relative;
+        }
+        .g-img { width: 100%; opacity: 0.9; transition: 0.5s; display: block; }
+        
+        /* New Gallery Titles */
+        .g-info {
+            padding: 15px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .g-title {
+            font-family: 'Cormorant Garamond'; font-size: 18px; color: #fff; display: block;
+        }
+        .g-sub {
+            font-family: 'Manrope'; font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        /* -----------------------------------------------------------
+           7. MOBILE OPTIMIZATION
+           ----------------------------------------------------------- */
+        @media (max-width: 900px) {
+            .bg-layer { opacity: 0.5; }
+            .grid-3 { grid-template-columns: 1fr; gap: 40px; }
+            .gallery-masonry { column-count: 2; column-gap: 15px; }
+            .g-title { font-size: 16px; }
+            .nav-links { display: none; }
+            .p-img-wrap { aspect-ratio: 4/5; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="bg-overlay"></div>
+    <div id="toast" class="toast">Added to Bag</div>
+
+    <nav class="navbar">
+        <div class="container nav-inner">
+            <a href="#" class="logo">MAHISTERPIECES</a>
+            <a href="https://wa.me/919956361927" style="font-size:12px; border:1px solid #fff; padding:6px 16px; border-radius:20px; letter-spacing:1px;">WHATSAPP</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="reveal active">
+            <h1>Preserved in Time.</h1>
+            <p>Handcrafted Resin Art & Varmala Preservation.<br>Lalbagh, Lucknow.</p>
+            <div style="margin-top:30px;">
+                <button class="btn" onclick="document.getElementById('shop').scrollIntoView()">Explore Studio</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="shop" class="section">
+        <div class="container">
+            <h2 style="text-align:center; font-size:32px; color:#fff; margin-bottom:60px;">The Collection</h2>
+            
+            <div class="grid-3">
+                <div class="product-card reveal">
+                    <div class="p-img-wrap"><img src="product1.png" alt="Earrings" class="p-img" decoding="async"></div>
+                    <div>
+                        <div class="p-meta"><span class="p-title">Floral Jhumkas</span><span class="p-price">₹650</span></div>
+                        <p style="color:var(--text-dim); font-size:13px; margin-bottom:20px;">Real preserved petals in crystal resin.</p>
+                        <button class="btn" style="width:100%;" onclick="addToCart('Floral Jhumkas', 650)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-card reveal">
+                    <div class="p-img-wrap"><img src="product2.png" alt="Thali" class="p-img" decoding="async"></div>
+                    <div>
+                        <div class="p-meta"><span class="p-title">Royal Pooja Thali</span><span class="p-price">₹1,200</span></div>
+                        <p style="color:var(--text-dim); font-size:13px; margin-bottom:20px;">Deep blue pigments with rose petals.</p>
+                        <button class="btn" style="width:100%;" onclick="addToCart('Royal Thali', 1200)">Add to Cart</button>
+                    </div>
+                </div>
+
+                <div class="product-card reveal">
+                    <div class="p-img-wrap"><img src="product3.png" alt="Clock" class="p-img" decoding="async"></div>
+                    <div>
+                        <div class="p-meta"><span class="p-title">Varmala Clock</span><span class="p-price">Custom</span></div>
+                        <p style="color:var(--text-dim); font-size:13px; margin-bottom:20px;">12" Wall Clock made from wedding garlands.</p>
+                        <button class="btn" style="width:100%;" onclick="window.open('https://wa.me/919956361927?text=Hi, inquiring about Varmala Clock')">Enquire</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="section reveal">
+        <div class="container">
+            <h2 style="text-align:center; margin-bottom:20px;">Gallery</h2>
+            <p style="text-align:center; color:#888; margin-bottom:50px; font-size:13px; text-transform:uppercase; letter-spacing:1px;">Recent Commissioned Works</p>
+            
+            <div class="gallery-masonry">
+                <div class="g-item">
+                    <img src="product4.png" class="g-img" loading="lazy" decoding="async">
+                    <div class="g-info">
+                        <span class="g-title">14" Geode Wall Art</span>
+                        <span class="g-sub">Custom Commission</span>
+                    </div>
+                </div>
+
+                <div class="g-item">
+                    <img src="product5.png" class="g-img" loading="lazy" decoding="async">
+                    <div class="g-info">
+                        <span class="g-title">Varmala Preservation Block</span>
+                        <span class="g-sub">Wedding Keepsake</span>
+                    </div>
+                </div>
+
+                <div class="g-item">
+                    <img src="product6.png" class="g-img" loading="lazy" decoding="async">
+                    <div class="g-info">
+                        <span class="g-title">Ocean Resin Tray</span>
+                        <span class="g-sub">Home Decor</span>
+                    </div>
+                </div>
+
+                <div class="g-item">
+                    <img src="product7.png" class="g-img" loading="lazy" decoding="async">
+                    <div class="g-info">
+                        <span class="g-title">Mantra Frame</span>
+                        <span class="g-sub">Spiritual Art</span>
+                    </div>
+                </div>
+
+                <div class="g-item">
+                    <img src="product8.png" class="g-img" loading="lazy" decoding="async">
+                    <div class="g-info">
+                        <span class="g-title">Couple Miniature</span>
+                        <span class="g-sub">Gift Hamper</span>
+                    </div>
+                </div>
+
+                <div class="g-item">
+                    <img src="product9.png" class="g-img" loading="lazy" decoding="async">
+                    <div class="g-info">
+                        <span class="g-title">Floral Clutch</span>
+                        <span class="g-sub">Fashion Accessory</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="section" style="padding:40px 0; border-top:1px solid #222; margin-top:40px;">
+        <div class="container" style="text-align:center; color:#666; font-size:12px;">
+            <p style="margin-bottom:10px;">MAHISTERPIECES • LUCKNOW</p>
+            <p>© 2026. Handcrafted with Love.</p>
+        </div>
+    </footer>
+
+    <div onclick="checkoutWhatsApp()" style="position:fixed; bottom:30px; right:30px; background:#fff; color:#000; padding:15px 25px; border-radius:50px; font-weight:700; cursor:pointer; z-index:100; box-shadow:0 10px 40px rgba(0,0,0,0.5); display:flex; gap:10px; align-items:center; transition: transform 0.2s;">
+        <span>Cart</span>
+        <span id="cartCount" style="background:#000; color:#fff; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px;">0</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+    <script>
+        // Initialize 10x Glide Scroll
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // High precision exponential easing
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false, // Keep native touch for mobile but momentum for swipe
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Smooth Image Loading
+        document.addEventListener("DOMContentLoaded", function() {
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                if(img.complete) img.classList.add('loaded');
+                img.onload = () => img.classList.add('loaded');
+            });
+        });
+
+        // Scroll Reveal
+        const observer = new IntersectionObserver(entries => { 
+            entries.forEach(entry => { 
+                if(entry.isIntersecting) entry.target.classList.add('active'); 
+            }); 
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Cart Logic
+        let cart = [];
+        function addToCart(name, price) { 
+            cart.push({name, price}); 
+            document.getElementById('cartCount').innerText = cart.length;
+            const t = document.getElementById('toast'); 
+            t.innerText = name + " added";
+            t.classList.add('show'); 
+            setTimeout(() => t.classList.remove('show'), 3000); 
+        }
+        
+        function checkoutWhatsApp() {
+            if(cart.length === 0) return alert('Cart is empty');
+            let msg = "Hi Mahisterpieces, I want to buy:%0A"; 
+            let total = 0;
+            cart.forEach(i => { msg += `- ${i.name} (₹${i.price})%0A`; total += i.price; });
+            msg += `%0ATotal: ₹${total}`;
+            window.open(`https://wa.me/919956361927?text=${msg}`);
+        }
+    </script>
+</body>
+</html>
